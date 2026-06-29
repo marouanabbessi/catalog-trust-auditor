@@ -1,0 +1,27 @@
+# build output
+build/
+out/
+
+# tool caches
+.gradle/
+.kotlin/
+
+# local / editor
+.env
+.env.*
+.DS_Store
+.idea/
+*.iml
+.vscode/
+*.log
+
+# local secrets and credentials
+local.properties
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.secret
+*.token
+credentials*
