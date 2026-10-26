@@ -1,0 +1,34 @@
+{
+  "channels": [
+    {
+      "id": "google-merchant",
+      "name": "Google Merchant Center",
+      "requireGtin": true,
+      "allowMissingGtin": false,
+      "allowReserved": false,
+      "allowCoupon": false,
+      "requiredAttributes": ["material"],
+      "requireFitment": false
+    },
+    {
+      "id": "internal-pim",
+      "name": "Internal PIM",
+      "requireGtin": false,
+      "allowMissingGtin": true,
+      "allowReserved": true,
+      "allowCoupon": true,
+      "requiredAttributes": [],
+      "requireFitment": false
+    },
+    {
+      "id": "marketplace",
+      "name": "Marketplace",
+      "requireGtin": true,
+      "allowMissingGtin": false,
+      "allowReserved": false,
+      "allowCoupon": false,
+      "requiredAttributes": ["material"],
+      "requireFitment": true
+    }
+  ]
+}
