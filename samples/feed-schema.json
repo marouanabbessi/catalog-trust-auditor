@@ -1,0 +1,7 @@
+{
+  "schemas": [
+    {"channelId": "google-merchant", "requiredFields": ["title", "gtin", "material"], "allowedFields": ["title", "gtin", "material", "weight"]},
+    {"channelId": "internal-pim", "requiredFields": ["title", "gtin"], "allowedFields": ["title", "gtin", "material", "weight"]},
+    {"channelId": "marketplace", "requiredFields": ["title", "gtin", "material", "weight"], "allowedFields": ["title", "gtin", "material", "weight"]}
+  ]
+}

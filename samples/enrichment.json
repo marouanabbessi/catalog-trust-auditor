@@ -1,0 +1,18 @@
+{
+  "asOf": "2026-12-29",
+  "attributeRules": [
+    {"attribute": "material", "maxAgeDays": 365},
+    {"attribute": "weight", "expectedUnit": "kg", "maxAgeDays": 365}
+  ],
+  "proposals": [
+    {"productId": "BP-42", "attribute": "material", "value": "Ceramic", "source": "supplier spec sheet", "observedAt": "2026-11-01"},
+    {"productId": "BP-43", "attribute": "material", "value": "Semi-metallic", "source": null, "observedAt": "2026-11-01"},
+    {"productId": "BP-44", "attribute": "material", "value": "Rubber", "source": "supplier spec sheet", "observedAt": "2026-11-01"},
+    {"productId": "BP-45", "attribute": "weight", "value": "1.2", "unit": "lb", "source": "supplier spec sheet", "observedAt": "2026-11-01"},
+    {"productId": "BP-46", "attribute": "material", "value": "Ceramic", "source": "supplier spec sheet", "observedAt": "2026-11-01"},
+    {"productId": "BP-46", "attribute": "material", "value": "Semi-metallic", "source": "catalog", "observedAt": "2026-11-01"},
+    {"productId": "BP-47", "attribute": "material", "value": "Ceramic", "source": "supplier spec sheet", "observedAt": "2026-11-01"},
+    {"productId": "BP-49", "attribute": "material", "value": "Ceramic", "source": "supplier spec sheet", "observedAt": "2026-11-01"},
+    {"productId": "BP-50", "attribute": "material", "value": "Ceramic", "source": "supplier spec sheet", "observedAt": "2024-01-01"}
+  ]
+}

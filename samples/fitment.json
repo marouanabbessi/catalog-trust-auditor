@@ -1,0 +1,16 @@
+{
+  "edges": [
+    {"productId": "BP-42", "year": 2015, "make": "Volkswagen", "model": "Golf VII", "engine": "2.0 TDI", "position": "front", "source": "manufacturer sheet"},
+    {"productId": "BP-42", "year": 2016, "make": "Volkswagen", "model": "Golf VII", "engine": "2.0 TDI", "position": "front", "source": "manufacturer sheet"},
+    {"productId": "BP-43", "year": 2015, "make": "Volkswagen", "model": "Golf VII", "engine": "2.0 TDI", "position": "front", "source": null},
+    {"productId": "BP-44", "year": 2018, "make": "Volkswagen", "model": "Passat B8", "engine": "2.0 TDI", "position": "front", "source": "manufacturer sheet"},
+    {"productId": "BP-46", "year": 2015, "make": "Volkswagen", "model": "Golf VI", "engine": "2.0 TDI", "position": "front", "source": "manufacturer sheet"}
+  ],
+  "claims": [
+    {"productId": "BP-42", "year": 2015, "make": "Volkswagen", "model": "Golf VII", "engine": "2.0 TDI", "position": "front"},
+    {"productId": "BP-43", "year": 2015, "make": "Volkswagen", "model": "Golf VII", "engine": "2.0 TDI", "position": "front"},
+    {"productId": "BP-44", "year": 2018, "make": "Volkswagen", "model": "Passat B8", "engine": "2.0 TDI", "position": "front"},
+    {"productId": "BP-45", "year": 2015, "make": "Volkswagen", "model": "Golf VII", "engine": "2.0 TDI", "position": "front"},
+    {"productId": "BP-46", "year": 2015, "make": "Volkswagen", "model": "Golf VII", "engine": "2.0 TDI", "position": "front"}
+  ]
+}

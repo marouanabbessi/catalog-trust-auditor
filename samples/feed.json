@@ -1,0 +1,58 @@
+{
+  "products": [
+    {"productId": "BP-42", "fields": [
+      {"name": "title", "value": "Brake pad BP-42", "source": "catalog"},
+      {"name": "gtin", "value": "4006381333931", "source": "catalog"},
+      {"name": "material", "value": "Ceramic", "source": "supplier spec sheet"},
+      {"name": "weight", "value": "1.2", "source": null}
+    ]},
+    {"productId": "BP-43", "fields": [
+      {"name": "title", "value": "Brake pad BP-43", "source": "catalog"},
+      {"name": "gtin", "value": "4006381333932", "source": "catalog"},
+      {"name": "material", "value": "Semi-metallic", "source": null},
+      {"name": "weight", "value": "1.2", "source": "supplier spec sheet"}
+    ]},
+    {"productId": "BP-44", "fields": [
+      {"name": "title", "value": "Brake pad BP-44", "source": "catalog"},
+      {"name": "gtin", "value": "96385074", "source": "catalog"},
+      {"name": "material", "value": "Rubber", "source": "supplier spec sheet"},
+      {"name": "weight", "value": "0.8", "source": "supplier spec sheet"}
+    ]},
+    {"productId": "BP-45", "fields": [
+      {"name": "title", "value": "Brake pad BP-45", "source": "catalog"},
+      {"name": "gtin", "value": "12345", "source": "catalog"},
+      {"name": "material", "value": "Ceramic", "source": "supplier spec sheet"},
+      {"name": "weight", "value": "1.2", "source": "supplier spec sheet"}
+    ]},
+    {"productId": "BP-46", "fields": [
+      {"name": "title", "value": "Brake pad BP-46", "source": "catalog"},
+      {"name": "gtin", "value": null, "source": "catalog"},
+      {"name": "material", "value": "Ceramic", "source": "supplier spec sheet"},
+      {"name": "weight", "value": "1.2", "source": "supplier spec sheet"}
+    ]},
+    {"productId": "BP-47", "fields": [
+      {"name": "title", "value": "Brake pad BP-47", "source": "catalog"},
+      {"name": "gtin", "value": "2000000000008", "source": "catalog"},
+      {"name": "material", "value": "Ceramic", "source": "supplier spec sheet"},
+      {"name": "weight", "value": "1.2", "source": "supplier spec sheet"}
+    ]},
+    {"productId": "BP-48", "fields": [
+      {"name": "title", "value": "Brake pad BP-48", "source": "catalog"},
+      {"name": "gtin", "value": "0500000000005", "source": "catalog"},
+      {"name": "material", "value": "Ceramic", "source": "supplier spec sheet"},
+      {"name": "weight", "value": "1.2", "source": "supplier spec sheet"}
+    ]},
+    {"productId": "BP-49", "fields": [
+      {"name": "title", "value": "Brake pad BP-49", "source": "catalog"},
+      {"name": "gtin", "value": "036000291452", "source": "catalog"},
+      {"name": "material", "value": "Ceramic", "source": "supplier spec sheet"},
+      {"name": "weight", "value": "1.2", "source": "supplier spec sheet"}
+    ]},
+    {"productId": "BP-50", "fields": [
+      {"name": "title", "value": "Brake pad BP-50", "source": "catalog"},
+      {"name": "gtin", "value": "10012345000017", "source": "catalog"},
+      {"name": "material", "value": "Ceramic", "source": "supplier spec sheet"},
+      {"name": "weight", "value": "1.2", "source": "supplier spec sheet"}
+    ]}
+  ]
+}
