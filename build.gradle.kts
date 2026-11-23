@@ -21,6 +21,10 @@ kotlin {
     jvmToolchain(21)
 }
 
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 application {
     mainClass.set("auditor.adapter.inbound.cli.MainKt")
 }
