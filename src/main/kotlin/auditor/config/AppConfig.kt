@@ -11,6 +11,8 @@ import auditor.adapter.outbound.report.CsvReportWriter
 import auditor.adapter.outbound.report.HtmlReportWriter
 import auditor.adapter.outbound.report.JsonReportWriter
 import auditor.application.usecase.AuditCatalogUseCase
+import auditor.application.usecase.CatalogQueryUseCase
+import auditor.application.usecase.LoadedAudit
 import auditor.domain.service.AuditCatalog
 
 object AppConfig {
@@ -25,4 +27,6 @@ object AppConfig {
         feedSchemaReader = JsonFeedSchemaReader(),
         feedWriter = JsonFeedWriter(),
     )
+
+    fun queryUseCase(loaded: LoadedAudit): CatalogQueryUseCase = CatalogQueryUseCase(loaded)
 }

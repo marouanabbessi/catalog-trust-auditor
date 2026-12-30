@@ -15,6 +15,7 @@ import auditor.domain.feed.FeedSchema
 import auditor.domain.fitment.FitmentData
 import auditor.domain.model.AuditContext
 import auditor.domain.model.AuditReport
+import auditor.domain.model.ChannelRule
 import auditor.domain.model.Product
 import auditor.domain.service.AuditCatalog
 import java.io.IOException
@@ -24,6 +25,16 @@ import java.nio.file.Path
 data class AuditCatalogResult(
     val report: AuditReport,
     val writtenPaths: List<Path>,
+)
+
+data class LoadedAudit(
+    val report: AuditReport,
+    val products: List<Product>,
+    val channels: List<ChannelRule>,
+    val enrichment: EnrichmentData,
+    val fitment: FitmentData,
+    val feed: FeedData,
+    val feedSchemas: Map<String, FeedSchema>,
 )
 
 class AuditCatalogUseCase(
@@ -37,21 +48,14 @@ class AuditCatalogUseCase(
     private val feedSchemaReader: FeedSchemaReader? = null,
     private val feedWriter: FeedWriter? = null,
 ) {
-    fun execute(
+    fun load(
         catalogPath: Path,
         channelsPath: Path,
-        outputDir: Path,
-        formats: List<String>,
         enrichmentPath: Path? = null,
         fitmentPath: Path? = null,
         feedPath: Path? = null,
         feedSchemaPath: Path? = null,
-    ): AuditCatalogResult {
-        val available = reportWriters.map { it.format }.toSet()
-        val unknown = formats.filterNot { it in available }
-        if (unknown.isNotEmpty()) {
-            throw InputException("unknown format(s): ${unknown.joinToString(", ")}")
-        }
+    ): LoadedAudit {
         val products = normalizeProducts(
             readInput("catalog", catalogPath) { catalogReader.read(catalogPath) },
         )
@@ -87,6 +91,41 @@ class AuditCatalogUseCase(
             feedSchemas = feedSchemas,
         )
         val report = auditCatalog.audit(products, channels, catalogPath.toString(), context)
+        return LoadedAudit(
+            report = report,
+            products = products,
+            channels = channels,
+            enrichment = enrichment,
+            fitment = fitment,
+            feed = feed,
+            feedSchemas = feedSchemas,
+        )
+    }
+
+    fun execute(
+        catalogPath: Path,
+        channelsPath: Path,
+        outputDir: Path,
+        formats: List<String>,
+        enrichmentPath: Path? = null,
+        fitmentPath: Path? = null,
+        feedPath: Path? = null,
+        feedSchemaPath: Path? = null,
+    ): AuditCatalogResult {
+        val available = reportWriters.map { it.format }.toSet()
+        val unknown = formats.filterNot { it in available }
+        if (unknown.isNotEmpty()) {
+            throw InputException("unknown format(s): ${unknown.joinToString(", ")}")
+        }
+        val loaded = load(
+            catalogPath = catalogPath,
+            channelsPath = channelsPath,
+            enrichmentPath = enrichmentPath,
+            fitmentPath = fitmentPath,
+            feedPath = feedPath,
+            feedSchemaPath = feedSchemaPath,
+        )
+        val report = loaded.report
         Files.createDirectories(outputDir)
         val selected = reportWriters.filter { it.format in formats }
         val written = selected.map { writer ->
@@ -94,7 +133,7 @@ class AuditCatalogUseCase(
             writer.write(report, path)
             path
         }.toMutableList()
-        val feedConfigured = feed.products.isNotEmpty() || feedSchemas.isNotEmpty()
+        val feedConfigured = loaded.feed.products.isNotEmpty() || loaded.feedSchemas.isNotEmpty()
         if (feedConfigured) {
             if (feedWriter != null) {
                 val feedOutput = outputDir.resolve("feed.json")
