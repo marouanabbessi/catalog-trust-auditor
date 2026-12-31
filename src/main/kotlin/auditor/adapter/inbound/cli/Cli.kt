@@ -1,5 +1,7 @@
 package auditor.adapter.inbound.cli
 
+import auditor.adapter.inbound.mcp.CatalogTools
+import auditor.adapter.inbound.mcp.McpServer
 import auditor.adapter.outbound.report.PercentFormat
 import auditor.application.error.InputException
 import auditor.application.usecase.AuditCatalogUseCase
@@ -7,6 +9,7 @@ import auditor.config.AppConfig
 import auditor.domain.enrichment.EvidenceStatus
 import auditor.domain.model.Verdict
 import java.io.IOException
+import java.io.InputStream
 import java.io.PrintStream
 import java.nio.file.Path
 
@@ -23,6 +26,7 @@ Options:
   --feed-schema <file>    Feed schema JSON file (optional)
   --out <dir>             Output directory (default: out)
   --format <list>         Comma-separated formats: json, csv, html, or all (default: all)
+  --mcp                   Run as an MCP server over stdio (JSON-RPC 2.0) instead of writing reports
   --help                  Show this help
 
 Exit codes:
@@ -36,6 +40,7 @@ Exit codes:
         out: PrintStream,
         err: PrintStream,
         useCase: AuditCatalogUseCase = AppConfig.useCase(),
+        input: InputStream = System.`in`,
     ): Int {
         val options = try {
             parse(args)
@@ -57,6 +62,9 @@ Exit codes:
             err.println("error: --channels is required")
             err.println(USAGE)
             return 2
+        }
+        if (options.mcp) {
+            return runMcp(options, catalogPath, channelsPath, input, out, err)
         }
         val result = try {
             useCase.execute(
@@ -105,6 +113,33 @@ Exit codes:
         return if (failed > 0) 1 else 0
     }
 
+    private fun runMcp(
+        options: Options,
+        catalogPath: Path,
+        channelsPath: Path,
+        input: InputStream,
+        out: PrintStream,
+        err: PrintStream,
+    ): Int {
+        val tools = try {
+            CatalogTools.load(
+                catalogPath = catalogPath,
+                channelsPath = channelsPath,
+                enrichmentPath = options.enrichment,
+                fitmentPath = options.fitment,
+                feedPath = options.feed,
+                feedSchemaPath = options.feedSchema,
+            )
+        } catch (error: InputException) {
+            err.println("error: ${error.message}")
+            return 2
+        } catch (error: IOException) {
+            err.println("error: could not read input: ${error.message}")
+            return 2
+        }
+        return McpServer(tools).run(input, out, err)
+    }
+
     private data class Options(
         val catalog: Path? = null,
         val channels: Path? = null,
@@ -114,6 +149,7 @@ Exit codes:
         val feedSchema: Path? = null,
         val out: Path = Path.of("out"),
         val formats: List<String> = listOf("json", "csv", "html"),
+        val mcp: Boolean = false,
         val help: Boolean = false,
     )
 
@@ -128,11 +164,13 @@ Exit codes:
         var feedSchema: Path? = null
         var out = Path.of("out")
         var formats = listOf("json", "csv", "html")
+        var mcp = false
         var help = false
         var index = 0
         while (index < args.size) {
             when (val arg = args[index]) {
                 "--help", "-h" -> help = true
+                "--mcp" -> mcp = true
                 "--catalog" -> {
                     catalog = Path.of(requireValue(args, index, arg))
                     index++
@@ -179,6 +217,7 @@ Exit codes:
             feedSchema = feedSchema,
             out = out,
             formats = formats,
+            mcp = mcp,
             help = help,
         )
     }
