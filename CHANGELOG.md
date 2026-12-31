@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- MCP server over stdio (`--mcp`): read-only tools `search_products`, `get_product`,
+  `validate_gtin`, `check_channel_readiness`, `explain_attribute`, `find_fitment` and
+  `audit_catalog`, speaking JSON-RPC 2.0 (`initialize`, `ping`, `tools/list`, `tools/call`).
+- `CatalogQueryUseCase` for the read operations over a loaded audit, and
+  `AuditCatalogUseCase.load` so adapters can audit without writing report files.
+- 17 MCP tests covering the protocol, tool results, tool errors and the `--mcp` CLI wiring.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added

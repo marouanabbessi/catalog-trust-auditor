@@ -95,6 +95,64 @@ Wrote: out/report.json, out/report.csv, out/report.html, out/feed.json
 The command exits **1** because the sample catalog contains NO-GO results. That is the point:
 the gate fails loudly before the catalog reaches a channel.
 
+## MCP server
+
+The same rules are exposed as read-only Model Context Protocol tools over stdio, so an AI agent
+can ask the catalog questions and get the rule and the reason back. Start the server with `--mcp`
+and the same input files:
+
+```bash
+build/install/catalog-trust-auditor/bin/catalog-trust-auditor \
+  --mcp \
+  --catalog samples/catalog.csv \
+  --channels samples/channels.json \
+  --enrichment samples/enrichment.json \
+  --fitment samples/fitment.json \
+  --feed samples/feed.json \
+  --feed-schema samples/feed-schema.json
+```
+
+Point an MCP client at that command, for example in `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "catalog-trust-auditor": {
+      "command": "/absolute/path/to/build/install/catalog-trust-auditor/bin/catalog-trust-auditor",
+      "args": [
+        "--mcp",
+        "--catalog", "/absolute/path/to/samples/catalog.csv",
+        "--channels", "/absolute/path/to/samples/channels.json",
+        "--enrichment", "/absolute/path/to/samples/enrichment.json",
+        "--fitment", "/absolute/path/to/samples/fitment.json",
+        "--feed", "/absolute/path/to/samples/feed.json",
+        "--feed-schema", "/absolute/path/to/samples/feed-schema.json"
+      ]
+    }
+  }
+}
+```
+
+| Tool | Arguments | What it returns |
+|---|---|---|
+| `search_products` | `query?`, `category?`, `limit?` | Matching products with a per-channel GO/NO-GO summary |
+| `get_product` | `id` | Product, channel results and gate checks, evidence, fitment edges and claims, built feed |
+| `validate_gtin` | `gtin`, `channelId?` | Format, check digit, reserved/coupon flags; with `channelId`, the identity gate verdict |
+| `check_channel_readiness` | `productId`, `channelId?` | GO/NO-GO per channel (or one channel) with the failing rule, message and checks |
+| `explain_attribute` | `productId`, `attribute?` | Accepted and rejected evidence entries with rule, source, observed date and reason |
+| `find_fitment` | `productId`, `year?`, `make?`, `model?`, `engine?`, `position?` | FITS with the covering edge and source, or UNKNOWN with the missing dimension |
+| `audit_catalog` | — | Product/channel counts, GO/NO-GO totals, scorecard, evidence and feed summary |
+
+Example: *"Can I list BP-43 on Google Merchant Center?"* → the agent calls
+`check_channel_readiness` and gets `NO-GO`, rule `GTIN_CHECK_DIGIT`. *"What is the material of
+BP-46?"* → `explain_attribute` returns two conflicting proposals rejected with `R2`. *"Does BP-42
+fit a 2015 Volkswagen Golf VII 2.0 TDI front?"* → `find_fitment` returns `FITS` with the
+manufacturer sheet as the source.
+
+The server is read-only: every tool returns data from the catalog and the four gates, and missing
+evidence comes back as a rule and a reason, never as a guess. It speaks JSON-RPC 2.0 over stdio
+(newline-delimited JSON) and implements `initialize`, `ping`, `tools/list` and `tools/call`.
+
 ## How it works
 
 ```mermaid
@@ -151,10 +209,11 @@ catalog-trust-auditor/
 │   │   └── service/            # AuditCatalog, ChannelRuleValidator
 │   ├── application/
 │   │   ├── port/               # CatalogReader, ChannelRulesReader, EnrichmentReader, FitmentReader, FeedReader, FeedSchemaReader, ReportWriter, FeedWriter
-│   │   ├── usecase/            # AuditCatalogUseCase
+│   │   ├── usecase/            # AuditCatalogUseCase, CatalogQueryUseCase
 │   │   └── error/              # InputException
 │   ├── adapter/
 │   │   ├── inbound/cli/        # Cli, Main
+│   │   ├── inbound/mcp/        # McpServer (JSON-RPC over stdio), CatalogTools
 │   │   └── outbound/
 │   │       ├── catalog/        # CSV, JSON, JSONL readers + CompositeCatalogReader
 │   │       ├── channels/       # JSON channel rules reader
@@ -443,8 +502,8 @@ Marketplace (requires material and fitment).
 make test
 ```
 
-The auditor has **155 tests** covering GTIN rules, enrichment rules, fitment graph, feed builder,
-readers, report writers, CLI and malformed input. Dependencies are locked in `gradle.lockfile` and
+The auditor has **172 tests** covering GTIN rules, enrichment rules, fitment graph, feed builder,
+readers, report writers, CLI, MCP tools and malformed input. Dependencies are locked in `gradle.lockfile` and
 verified by `gradle/verification-metadata.xml`. CI runs the tests, builds the distribution,
 smoke-runs the sample catalog, and runs secret, dependency and SAST scans plus SBOM generation.
 
@@ -466,6 +525,7 @@ smoke-runs the sample catalog, and runs secret, dependency and SAST scans plus S
 
 This is the four-gate slice of the Catalog Trust Auditor. Next:
 
+- **MCP resources and prompts** — expose the catalog as resources and a few prompt templates.
 - **Browser demo** — run the same rules on the sample catalog in the browser.
 - **More enrichment rules** — allowed value sets and cross-field consistency.
 - **Feed schema types** — validate field types and formats, not only required/allowed fields.
@@ -473,8 +533,9 @@ This is the four-gate slice of the Catalog Trust Auditor. Next:
 
 ## Status
 
-Prototype — all four gates (identity, attributes, relationships, channels), the CLI, reports and
-feed builder are implemented and tested. See [CHANGELOG.md](CHANGELOG.md) for the v0.1.0 release.
+Prototype — all four gates (identity, attributes, relationships, channels), the CLI, reports,
+feed builder and the read-only MCP server are implemented and tested. See
+[CHANGELOG.md](CHANGELOG.md) for the v0.1.0 release.
 
 ## Contributing
 
