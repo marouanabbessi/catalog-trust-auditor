@@ -1,5 +1,6 @@
 {
   "process": "github-flow",
+  "human_actors": ["marouanabbessi"],
   "docs": "repo",
   "docs_path": "docs/features/{key}.md",
   "issue_key": "(?:[A-Z]+-[0-9]+|#?[0-9]+)",
@@ -11,5 +12,8 @@
     "InReview": "status:in-review",
     "Merged": "status:merged",
     "Closed": "closed"
-  }
+  },
+  "human_actors": [
+    "marouanabbessi"
+  ]
 }
