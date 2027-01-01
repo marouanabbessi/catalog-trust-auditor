@@ -76,6 +76,9 @@ jobs:
 
   secret-scan:
     name: Secret scan
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -121,3 +124,22 @@ jobs:
     with:
       scan-args: |-
         --lockfile=gradle.lockfile
+
+  ci-ok:
+    if: always()
+    needs: [build, sbom, secret-scan, security, osv-scan]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all CI jobs to pass
+        run: |
+          for result in \
+            "${{ needs.build.result }}" \
+            "${{ needs.sbom.result }}" \
+            "${{ needs.secret-scan.result }}" \
+            "${{ needs.security.result }}" \
+            "${{ needs.osv-scan.result }}"; do
+            if [ "$result" != "success" ]; then
+              echo "CI job did not succeed: $result"
+              exit 1
+            fi
+          done
